@@ -10,6 +10,9 @@ PADRAO = {'darwin': '/Applications/REAPER.app/Contents/MacOS/REAPER', 'win32': r
 INI = '[reaper]\nmultinst=1\nsplash=0\nverchk=0\nloadlastproj=0\nundomaxmem=16\nwnd_w=560\nwnd_h=300\nwnd_x=100\nwnd_y=100\nwnd_state=0\n'
 # sem "coreaudiobs", o REAPER do Mac para numa janela perguntando qual placa de som usar
 if sys.platform == 'darwin': INI += 'coreaudiobs=512\ncoreaudioindevnew=<none>\ncoreaudiooutdevnew=<default system output>\n'
+# no Windows ele faz a mesma pergunta sem [audioconfig] (mode=4 é "Dummy Audio"), e antes dela examina todos os plugins VST da máquina,
+# o que leva mais de um minuto ou parar na ativação de algum: a pasta de VST aponta para um lugar vazio
+if sys.platform == 'win32': INI += 'vstpath64=%s\nvstfullstate=49989\n[audioconfig]\nmode=4\ndummy_srate=44100\ndummy_blocksize=1024\n' % (CONF / 'sem-vst')
 
 
 def main():
@@ -24,13 +27,13 @@ def main():
     app = prog.split('.app/')[0] + '.app' if '.app/' in prog else None
     # no Mac, abre escondido e sem roubar o teclado; o "open" sai logo, então o processo é achado pela pasta de configuração
     p = subprocess.Popen(['open', '-n', '-g', '-j', '-a', app, '--args', *args] if app else [prog, *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    res, fim = SAIDA / 'resultado.txt', time.time() + 90
+    res, fim = SAIDA / 'resultado.txt', time.time() + 180
     try:
         while not res.exists() and time.time() < fim and (app or p.poll() is None): time.sleep(.3)
     finally:
         # fecha só o REAPER que este programa abriu
         if app: subprocess.run(['pkill', '-f', 'cfgfile ' + str(CONF / 'reaper.ini')])
-        elif p.poll() is None: p.kill()
+        elif p.poll() is None: p.kill(); p.wait() # sem esperar, o Windows ainda segura os arquivos da pasta de teste
     if not res.exists():
         a = SAIDA / 'andamento.txt'
         sys.exit('O REAPER de teste não respondeu. Veja se ele parou em alguma janela (licença, áudio, erro do script).\nEtapas: ' + (', '.join(a.read_text(encoding='utf-8').split('\n')[:-1]) if a.exists() else 'nem começou'))

@@ -38,7 +38,7 @@ A barra de baixo tem **Início, Parar, Tocar, Pausar, Gravar, Loop** e **Clique*
 - Para esconder a barra: **Ver > Controles do REAPER embaixo**.
 
 ## Letra
-1. **Letra > Abrir arquivo** (`.txt` ou `.lrc`) ou **Colar letra** (por enquanto, colar só funciona no Mac). Uma linha por frase; `[Refrão]` vira título.
+1. **Letra > Abrir arquivo** (`.txt` ou `.lrc`) ou **Colar letra** (Mac e Windows). Uma linha por frase; `[Refrão]` vira título.
 2. **Letra > Marcar do começo**, dê play com **P** e aperte **espaço** quando cada linha começar. Backspace desfaz, Esc termina.
 3. **Ver > Letra embaixo da tab** mostra as duas juntas.
 

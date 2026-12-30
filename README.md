@@ -24,13 +24,13 @@ Abra a tab ou a letra, aperte Gravar e toque. A tela acompanha o REAPER.
 
 **Manual:** [LEIA-ME.md](LEIA-ME.md). **Para conhecer:** abra `exemplo/Exemplo.RPP`.
 
-Testado no REAPER 7.86 para Mac (Apple Silicon). Windows e Linux ainda não foram testados; o que falta conferir no Windows está em [testes/WINDOWS.md](testes/WINDOWS.md).
+Testado no REAPER 7.86 para Mac (Apple Silicon) e no 7.61 para Windows 10. Linux ainda não foi testado; o que falta conferir no Windows está em [testes/WINDOWS.md](testes/WINDOWS.md).
 
 ## In English
 
 A dockable teleprompter for REAPER: tablature, notation or lyrics that follow the edit cursor, playback and recording through the project tempo map. Opens Guitar Pro 3–8 files, text tabs, MIDI items, `.txt` and `.lrc`, and has record, play, pause, loop and metronome buttons. Pure Lua, no extensions needed.
 
-To install, keep the folder in a fixed place, load `Instalar.lua` from REAPER's action list and run it. The interface is in Brazilian Portuguese for now. Tested on REAPER 7.86 for macOS only.
+To install, keep the folder in a fixed place, load `Instalar.lua` from REAPER's action list and run it. The interface is in Brazilian Portuguese for now. Tested on REAPER 7.86 (macOS) and 7.61 (Windows 10).
 
 ## Contribuir
 

@@ -22,4 +22,4 @@ def despeja(m):
                 t += d
     return '\n'.join(L) + '\n'
 for nome, m in (('riff', exemplo()), ('grande', grande()), ('desencontrada', desencontrada())):
-    open('%s/%s.esperado.txt' % (sys.argv[1], nome), 'w').write(despeja(m))
+    open('%s/%s.esperado.txt' % (sys.argv[1], nome), 'w', newline='\n').write(despeja(m)) # sem CRLF no Windows: o teste compara byte a byte

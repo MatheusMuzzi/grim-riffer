@@ -216,6 +216,21 @@ return function(DIR, out)
   igual("relativo ao lado no Windows", U.relativo("C:\\a\\b\\tabs\\x.gp5", "C:\\a\\b\\proj"), "../tabs/x.gp5")
   igual("absoluto no Windows", U.absoluto("../tabs/x.gp5", "C:\\a\\b\\proj"), "C:\\a\\b/tabs/x.gp5")
   igual("fora fica absoluto", U.relativo("/z/x.gp5", "/a/b"), "/z/x.gp5")
+
+  ---------------------------------------------------------------- símbolos musicais lidos do Reavura.otf (Windows)
+  if reaper and reaper.GetOS():find("Win") then
+    local f = require("reavura").abre(reaper.GetExePath() .. "/Plugins/Reavura.otf")
+    testa("Reavura.otf lido", f)
+    local ruins = {}
+    for _, c in ipairs({ 0xE050, 0xE052, 0xE062, 0xE064, 0xE069, 0xE080, 0xE081, 0xE082, 0xE083, 0xE084, 0xE085, 0xE086, 0xE087, 0xE088, 0xE089, 0xE0A2, 0xE0A3, 0xE0A4, 0xE0A9,
+      0xE240, 0xE241, 0xE242, 0xE243, 0xE244, 0xE245, 0xE260, 0xE261, 0xE262, 0xE4E3, 0xE4E4, 0xE4E5, 0xE4E6, 0xE4E7, 0xE4E8, 0xE4E9, 0xE610, 0xE612 }) do
+      local area = 0
+      for _, q in ipairs(f and f:faixas(c, 40) or {}) do area = area + q[3] * q[4] end
+      if area < 10 or area > 1600 then ruins[#ruins + 1] = ("%X=%.0f"):format(c, area) end
+    end
+    testa("todos os símbolos usados têm desenho", #ruins == 0, table.concat(ruins, " "))
+  end
+  testa("sem a fonte, segue sem erro", require("reavura").abre(DIR .. "/nao_existe.otf") == nil and require("reavura").abre(DIR .. "/lixo.gp5") == nil)
   out(("LÓGICA: %d ok, %d falhas"):format(ok, ruim))
   return ruim
 end
