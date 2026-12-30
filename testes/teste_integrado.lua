@@ -179,6 +179,22 @@ return function(A, DIR, out, quadros, passo)
   passo(function() X.parar(A) end); quadros(5); igual("parar", r.GetPlayState(), 0)
   passo(function() X.inicio(A) end); quadros(3); igual("início", r.GetCursorPosition(), 0.0)
 
+  ---------------------------------------------------------------- 14) colar no Windows: texto grande e com acento, sem mexer na área de transferência de quem roda
+  if r.GetOS():find("Win") then
+    A.quadro_teste = "('Canção nº 1 “ré” →' + [char]13 + [char]10) * 2000"
+    for _, it in ipairs(A.menu_letra()) do if it[1] and it[1]:find("Colar letra", 1, true) then it[2]() end end
+    local ls = A.est.cfg.letra or {}
+    igual("colar letra no Windows", #ls .. " " .. tostring(ls[2000] and ls[2000].texto), "2000 Canção nº 1 “ré” →")
+    A.quadro_teste = "'e|--0--|' + [char]10 + 'B|--1--|' + [char]10 + 'G|--0--|' + [char]10 + 'D|--2--|' + [char]10 + 'A|--3--|' + [char]10 + 'E|-----|'"
+    for _, it in ipairs(A.menu_abrir()) do if it[1] and it[1]:find("Colar tab", 1, true) then it[2]() end end
+    igual("colar tab no Windows", A.est.cfg.fonte.tipo .. " " .. #A.est.mus.pistas[1].compassos[1].vozes[1][1].notas, "texto 5")
+    A.quadro_teste = "''"
+    for _, it in ipairs(A.menu_letra()) do if it[1] and it[1]:find("Colar letra", 1, true) then it[2]() end end
+    testa("colar sem nada copiado avisa", A.msg and A.msg.tipo == "erro" and A.msg.txt:find("vazia"), A.msg and A.msg.txt)
+    A.quadro_teste = nil
+    testa("colar não deixa arquivo para trás", not U.existe(r.GetResourcePath() .. "/grim-riffer-colar.tmp"))
+  end
+
   out(("INTEGRADO: %d ok, %d falhas"):format(ok, ruim))
   return ruim
 end

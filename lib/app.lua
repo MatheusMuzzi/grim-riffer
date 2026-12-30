@@ -127,10 +127,27 @@ end
 
 local function protege(fn) return function(...) local ok, x = pcall(fn, ...); if not ok then avisa(U.texto_erro(x), 15, "erro") end return x end end
 
+-- No Windows, o PowerShell grava o texto num arquivo temporário: ler pela saída do ExecProcess trava acima de 4 KB.
+-- ExecProcess em vez de io.popen: não abre janela preta. A.quadro_teste troca a origem do texto nos testes.
+local function cola_windows()
+  local ps = (os.getenv("SystemRoot") or "C:\\Windows") .. "\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+  local cam = r.GetResourcePath() .. "\\grim-riffer-colar.tmp"
+  local lit = cam
+  for _, a in ipairs({ "'", "‘", "’", "‚", "‛" }) do lit = lit:gsub(a, a .. a) end -- para o PowerShell, todas são aspas simples
+  os.remove(cam)
+  r.ExecProcess(('"%s" -NoProfile -NonInteractive -Command "[IO.File]::WriteAllText(\'%s\', [string](%s))"'):format(ps, lit, A.quadro_teste or "Get-Clipboard -Raw"), 15000)
+  local ok, s = pcall(U.le_arquivo, cam)
+  os.remove(cam)
+  if not ok then U.falha("Não consegui ler a área de transferência do Windows. Salve o texto num arquivo .txt e abra por ele.") end
+  return (s:gsub("\r\n", "\n"))
+end
 local function area_transferencia()
-  if not r.GetOS():find("OSX") and not r.GetOS():find("macOS") then U.falha("Colar só funciona no macOS. Salve o texto num arquivo .txt e abra por ele.") end
-  local f = io.popen("LC_CTYPE=UTF-8 /usr/bin/pbpaste " .. (A.quadro_teste or ""), "r")
-  local s = f and f:read("a") or ""; if f then f:close() end
+  local s
+  if r.GetOS():find("Win") then s = cola_windows()
+  elseif r.GetOS():find("OSX") or r.GetOS():find("macOS") then
+    local f = io.popen("LC_CTYPE=UTF-8 /usr/bin/pbpaste " .. (A.quadro_teste or ""), "r")
+    s = f and f:read("a") or ""; if f then f:close() end
+  else U.falha("Colar só funciona no Mac e no Windows. Salve o texto num arquivo .txt e abra por ele.") end
   if not s:find("%S") then U.falha("A área de transferência está vazia. Copie o texto e tente de novo.") end
   return s
 end
@@ -731,9 +748,9 @@ function A.aplica_bpm()
   local m0 = a.barra and a.m - a.k + 1 or a.m
   if m0 < 0 then m0 = 0 end
   local nt, ni = J.resumo_andamento(e.proj, m0)
-  local txt = ("Isto ALTERA o mapa de tempo do projeto.\n\nA partir do compasso %d do projeto, os %d ponto(s) de andamento existentes serão apagados e trocados pelo BPM e pelas fórmulas do arquivo “%s”.\n\n%s\n\nAs âncoras voltam para uma só, no começo da tab. Dá para desfazer com Cmd+Z no REAPER.\n\nAplicar?")
+  local txt = ("Isto ALTERA o mapa de tempo do projeto.\n\nA partir do compasso %d do projeto, os %d ponto(s) de andamento existentes serão apagados e trocados pelo BPM e pelas fórmulas do arquivo “%s”.\n\n%s\n\nAs âncoras voltam para uma só, no começo da tab. Dá para desfazer com %s+Z no REAPER.\n\nAplicar?")
     :format(num_proj(m0), nt, e.mus.titulo ~= "" and e.mus.titulo or e.mus.formato,
-      ni > 0 and ("ATENÇÃO: há " .. ni .. " item(ns) no projeto. Dependendo da base de tempo deles, o áudio pode mudar de lugar. Se o mapa atual foi feito em cima da gravação, responda Não.") or "O projeto não tem itens, então nada se desloca.")
+      ni > 0 and ("ATENÇÃO: há " .. ni .. " item(ns) no projeto. Dependendo da base de tempo deles, o áudio pode mudar de lugar. Se o mapa atual foi feito em cima da gravação, responda Não.") or "O projeto não tem itens, então nada se desloca.", r.GetOS():find("Win") and "Ctrl" or "Cmd")
   if A.confirma then if not A.confirma(txt) then return end
   elseif r.MB(txt, "Grim Riffer: aplicar BPM e compassos", 4) ~= 6 then return end
   e.cfg.ancoras_antes = e.cfg.ancoras
@@ -1117,7 +1134,7 @@ function A.salva_janela() local d, x, y, w, h = gfx.dock(-1, 0, 0, 0, 0); local 
 
 function A.inicia()
   A.geral = le_geral()
-  T.sistema(r.GetOS())
+  T.sistema(r.GetOS(), r.GetExePath())
   gfx.ext_retina = 1
   local j = A.geral.jan or {}
   gfx.init("Grim Riffer", j.w or 1000, j.h or 620, j.d or 0, j.x or 120, j.y or 120)

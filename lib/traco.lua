@@ -7,7 +7,11 @@ T.F = { num = 1, num_p = 2, ui = 3, ui_b = 4, rot = 5, mus = 6, mus_p = 7, letra
 local BOLD, ITAL = string.byte("b"), string.byte("i")
 local mac = true
 T.TEXTO = "Helvetica Neue" -- fonte dos textos grandes (letra, contagem)
-function T.sistema(os) mac = os:find("OSX") or os:find("macOS"); T.TEXTO = mac and "Helvetica Neue" or "Segoe UI" end
+function T.sistema(os, programa)
+  mac = os:find("OSX") or os:find("macOS"); T.TEXTO = mac and "Helvetica Neue" or "Segoe UI"
+  -- fora do Mac, "Reavura" só existe para o gfx depois que alguém abre a notação do editor MIDI: desenha pelos contornos do arquivo
+  T.contornos = not mac and programa and require("reavura").abre(programa .. "/Plugins/Reavura.otf") or nil
+end
 local atual = {}
 function T.fonte(id, nome, tam, estilo)
   tam = max(6, floor(tam + .5))
@@ -26,7 +30,7 @@ function T.fontes_tab(S, sp)
   T.fonte(1, tx, S * 1.18, BOLD); T.fonte(2, tx, S * .82, BOLD)
   T.fonte(5, tx, S * .72, BOLD); T.fonte(11, tx, S * .66); T.fonte(12, tx, S * .92, BOLD)
   T.fonte(6, "Reavura", sp * 16); T.fonte(7, "Reavura", sp * 10); T.fonte(14, "Reavura", S * 8)
-  gfx.setfont(6); local _, n = gfx.getfont(); T.tem_musica = n == "Reavura"
+  gfx.setfont(6); local _, n = gfx.getfont(); T.tem_musica = T.contornos ~= nil or n == "Reavura"
   T.tam_mus = { [6] = max(6, floor(sp * 16 + .5)), [7] = max(6, floor(sp * 10 + .5)), [14] = max(6, floor(S * 8 + .5)) }
 end
 
@@ -59,6 +63,15 @@ function T.medida(f, s) gfx.setfont(f); return gfx.measurestr(s) end
 function T.centro(f, s, x, y) local w, h = T.medida(f, s); gfx.x, gfx.y = floor(x - w / 2 + .5), floor(y - h / 2 + .5); gfx.drawstr(s); return w, h end
 -- símbolo da fonte musical com a linha de base em y
 function T.simbolo(f, cod, x, y, centro)
+  local c = T.contornos
+  if c then
+    local em, a = T.tam_mus[f] / c.celula, gfx.a
+    if centro then x = x - c:largura(cod) * em / 2 end
+    x, y = floor(x + .5), floor(y + .5)
+    for _, q in ipairs(c:faixas(cod, em)) do gfx.a = a * q[4]; gfx.rect(x + q[1], y + q[2], q[3], 1, 1) end
+    gfx.a = a
+    return
+  end
   gfx.setfont(f)
   local s = utf8.char(cod)
   if centro then x = x - gfx.measurestr(s) / 2 end
