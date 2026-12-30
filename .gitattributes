@@ -1,0 +1,10 @@
+* text=auto
+*.lua text eol=lf
+*.py text eol=lf
+*.RPP text eol=lf
+*.png binary
+*.gp3 binary
+*.gp4 binary
+*.gp5 binary
+*.gp binary
+*.gpx binary
